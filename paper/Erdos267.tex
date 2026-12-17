@@ -1,0 +1,290 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=28mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[colorlinks=true,urlcolor=blue,citecolor=blue,linkcolor=blue]{hyperref}
+\hypersetup{pdftitle={Two prime parameters for sparse reciprocal Fibonacci sums},pdfauthor={Xiru An}}
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{prop}[thm]{Proposition}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\N}{\mathbb N}
+\newcommand{\ph}{\varphi}
+\newcommand{\od}{\operatorname{odd}}
+\newcommand{\lcm}{\operatorname{lcm}}
+\newcommand{\A}{\mathcal A}
+\newcommand{\K}{\Q(\sqrt5)}
+\newcommand{\code}[1]{\texttt{\small #1}}
+\title{\vspace{-2em}Two prime parameters for sparse reciprocal\\ Fibonacci sums}
+\author{Xiru An\quad\small\href{https://github.com/dawncx0825}{dawncx0825}}
+\date{18 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We give a short arithmetic reduction for Erd\H{o}s problem 267.
+In the signed Lambert expansion, membership of the sum in
+$\K$ rules out an isolated discrepancy between two long coefficient blocks.
+We test this obstruction at the first occurrence of a large odd prime power.
+Two small prime parameters suffice to isolate the discrepancy, by a divisibility
+identity involving three hits. Once the odd parts are bounded, comparing two
+adjacent powers of two propagates the least available odd part.
+This yields a description of the sums in the quadratic field and proves
+irrationality for every fixed index ratio greater than one.
+\end{abstract}
+
+\section{The statement and the argument}
+Let $F_0=0$, $F_1=1$, $F_{m+2}=F_{m+1}+F_m$. Write
+$\A=\{n_0<n_1<\cdots\}\subset\Z_{>0}$ and suppose that
+\begin{equation}\label{gap}
+ n_{i+1}\ge c n_i\qquad(i\ge0),\qquad c>1 .
+\end{equation}
+Here $c$ is fixed and real. Put $S(\A)=\sum_{m\in\A}1/F_m$.
+\begin{thm}\label{main}
+Under \eqref{gap}, $S(\A)$ is irrational.
+\end{thm}
+This answers the main question of Erd\H{o}s and Graham \cite{EG,EP}.
+For $c\ge2$ see Badea \cite{Ba}. Snyder \cite{S} has already posted a full
+Lean proof covering $c>1$. We use his coefficient expansion, quadratic norm
+obstruction and dyadic summation argument. Our contribution is a different
+proof of the step from the norm obstruction to a complete dyadic orbit.
+The two choices are the shift multiplier and the center multiplier
+(Lemma~\ref{sieve} and Proposition~\ref{odd}). A least-odd-part argument
+then works directly on the remaining sequence (Proposition~\ref{orbit}).
+We include the analytic details to make the proof readable independently
+of the Lean development.
+
+Call $\{m2^j:j\ge0\}$ a dyadic orbit. The argument gives a useful refinement.
+\begin{thm}\label{structure}
+Under \eqref{gap}, $S(\A)\in\K$ if and only if $\A$ is a disjoint union
+of a finite set and finitely many dyadic orbits. With $h$ such orbits,
+$S(\A)\in\Q-h\sqrt5/2$.
+\end{thm}
+
+\section{An isolated discrepancy}
+Put $\ph=(1+\sqrt5)/2$ and $\rho=\ph^{-1}$. The conjugate of $\ph$ is
+$-\rho$. Binet's formula gives
+\[
+ \frac{1}{\sqrt5 F_m}
+ =\frac{\rho^m}{1-(-1)^m\rho^{2m}}
+ =\sum_{j\ge0}(-1)^{mj}\rho^{(2j+1)m}.
+\]
+Write $b_m(u)=(-1)^{mj}$ if $u=(2j+1)m$ for an integer $j\ge0$, and
+$b_m(u)=0$ otherwise. On nonnegative integers $b_m$ has period $4m$.
+It vanishes unless $m\mid u$ and $v_2(m)=v_2(u)$ for $u>0$.
+Set $C_u=\sum_{m\in\A} b_m(u)$. Absolute convergence follows by comparison
+with $\sum_{m\ge1}\rho^m/(1-\rho^2)$. Hence
+\[
+ V:=S(\A)/\sqrt5=\sum_{u\ge0} C_u\rho^u,\qquad
+ |C_u|\le\#(\A\cap[1,u])=O_c(\log(2+u)).
+\]
+
+\begin{lem}[Window rigidity, following Snyder]\label{window}
+If $V\in\K$, then for all sufficiently large integers $w$, the following
+holds. Suppose $x,y\ge w$, $\max(x,y)+w+1<2^{w^5}$ and
+$C_{x+r}=C_{y+r}$ for $0<|r|\le w$. Then $C_x=C_y$.
+\end{lem}
+\begin{proof}
+Fix $b\ge1$ with $bV\in\Z[\ph]$ and define
+\[
+ R_N=\ph^N V-\sum_{0\le u<N} C_u\ph^{N-u}
+     =\sum_{j\ge0} C_{N+j}\rho^j.
+\]
+Then $bR_N\in\Z[\ph]$. For $N\le2^{w^5}$ we have
+$|R_N|+|R_N'|=O_{c,V}(w^5)$, where a prime denotes conjugation.
+Indeed, in the last expression use
+$\log(2+N+j)\le\log(2+N)+j$ and sum the two geometric moments.
+For $R_N'$ use the first expression and $|\ph'|=\rho$.
+The right-hand agreement yields
+\[
+ R_x-R_y=C_x-C_y+\rho^{w+1}(R_{x+w+1}-R_{y+w+1}).
+\]
+If the central integers differ, this is nonzero for large $w$.
+By the left-hand agreement $D=R_{x-w}-R_{y-w}=\rho^w(R_x-R_y)$.
+Thus $0<|DD'|=O_{c,V}(w^{10}\rho^w)$, contradicting the nonzero
+integer norm of $bD$, which gives $|DD'|\ge b^{-2}$.
+\end{proof}
+
+\section{The two parameters}
+We give the finite calculation separately. A hit at offset $r$ means that
+a modulus divides a center plus $r$. This necessary condition for a nonzero
+coefficient suffices for the sieve.
+
+\begin{lem}\label{sieve}
+Let $a,X,T,w$ be positive integers with $wT^2<a$. Let $A$ be a finite set
+of integers $m\ge a$, and $P$ a set of odd primes at most $T$ with
+$|P|>2|A|(2w+1)$. Suppose that
+\[
+ m\nmid at+Xs\qquad(m\in A,\ m\le aT,\ s,t\in P).
+\]
+There are $s,t\in P$ such that, for every $m\in A$ and $|r|\le w$,
+\[
+ m\nmid at+Xs+r,\qquad
+ m\nmid at+r\quad\text{unless }(m,r)=(a,0).
+\]
+\end{lem}
+\begin{proof}
+Fix $m,r$. Call a row $s$ crowded if there are distinct $t,u\in P$
+with $m\mid at+Xs+r$ and $m\mid au+Xs+r$.
+For $r=0$ no row is crowded. Indeed, small moduli are excluded by
+hypothesis, and for $m>aT$ one cannot have $m\mid a(t-u)$.
+For $r\ne0$ a crowded row precludes a hit $az+Xv+r$ in any other row $v$.
+To see this, subtract the first two hits to get $m\mid a(t-u)$.
+The combination $s(az+Xv+r)-v(au+Xs+r)$ shows that
+$m\mid a(sz-vu)+r(s-v)$. Multiplication by $t-u$ gives
+\[
+                  m\mid r(t-u)(s-v).
+\]
+The integer on the right is nonzero and has absolute value at most
+$wT^2<m$. Thus each pair $(m,r)$ costs at most one crowded row.
+Choose $s$ outside them all.
+
+At this $s$, each right-hand condition excludes at most one $t$.
+On the left, two hits $at+r,au+r$ give $m\mid r(t-u)$ by cross
+multiplication, impossible for $r\ne0$. For $r=0$ and $m>a$,
+two distinct primes would give $m\mid a\gcd(t,u)=a$.
+At most $2|A|(2w+1)$ multipliers are therefore excluded.
+\end{proof}
+
+\begin{prop}\label{odd}
+If $V\in\K$, the odd parts $\od(m)=m/2^{v_2(m)}$ for $m\in\A$
+divide a common positive odd integer.
+\end{prop}
+\begin{proof}
+Suppose an odd prime $p$ sets a record at $a\in\A$, in the sense that
+$e=v_p(a)>0$ and $v_p(m)<e$ for every $m\in\A$ below $a$.
+We show that $a$ is bounded independently of $p,e$.
+Write $2^{4w}\le a<2^{4w+4}$ and $T=2^w$. We may assume $w$ arbitrarily
+large. In particular $wT^2<a$. Put
+\[
+ X=\lcm\{4m:m\in\A,\ m\le aT,\ v_p(m)<e\},
+ \qquad U=aT+XT+w+1,
+\]
+where the empty least common multiple is one.
+Since $p$ is odd, $v_p(X)<e$. There are $O_c(w)$ factors of size at most
+$4aT$, so $\log X=O_c(w^2)$ by the product bound. Thus $U<2^{w^5}$
+for large $w$. Take
+\[
+ A=\{m\in\A:m\le U,\ 4m\nmid X\},\qquad
+ P=\{\ell\le T:\ell\text{ prime},\ \ell\ne2,p\}.
+\]
+We have $a\in A$, $\min A=a$ and $|A|\le w^6$ for large $w$ by
+\eqref{gap}. The elementary estimate
+$\pi(T)\log T\ge T\log 2-\log(T+1)$
+(\code{Chebyshev.pi\_ge} in \cite{M}) gives $|P|>2|A|(2w+1)$.
+If $m\in A$ and $m\le aT$, then $p^e\mid m$, but $p^e\nmid at+Xs$
+for $s,t\in P$, since $p^e\mid a$ and $p\nmid s$.
+
+Apply Lemma~\ref{sieve}, taking $x=at$ and $y=at+Xs$.
+For $m\in\A$ above $U$, both windows miss all positive multiples of $m$.
+For $4m\mid X$, periodicity gives agreement throughout.
+All other indices belong to $A$, so the only surviving difference is
+$b_a(x)=\pm1$ at the center on the left, since $t$ is odd.
+This contradicts Lemma~\ref{window}.
+
+Only finitely many positions can therefore set odd-prime records.
+The odd part of the product of the indices in a sufficiently long initial
+segment is a common multiple, since every larger valuation would have a
+first occurrence.
+\end{proof}
+
+\section{Propagation and deletion}
+\begin{prop}\label{orbit}
+If $V\in\K$, then $\A$ contains a dyadic orbit.
+\end{prop}
+\begin{proof}
+Let $L$ be the odd common multiple from Proposition~\ref{odd}.
+Choose $W\ge4$ so large that Lemma~\ref{window} applies for every $w\ge W$
+and $2^w L(1+L^2)+w+1<2^{w^5}$. The orders $v_2(m)$ are unbounded
+since $\A$ is infinite and all odd parts are at most $L$. Among indices
+of order at least $W$, let $d$ be the least odd part.
+Whenever $x=2^w d\in\A$ with $w\ge W$, compare
+\[
+                    x\quad\text{and}\quad y=x(1+L^2).
+\]
+Since $L^2\equiv1\pmod4$, their two-adic orders are $w$ and $w+1$.
+For $v_2(m)\le w-2$ we have $4m\mid xL^2$, so the $m$-components agree.
+Every remaining $m$ is divisible by $2^{w-1}>w$, as are both centers.
+Thus all off-center contributions of these remaining indices vanish.
+
+Any index contributing at either center has odd part dividing $d$:
+it divides $L$ and divides the center, and $\gcd(L,1+L^2)=1$.
+Its order equals that of the center. Minimality forces its odd part to
+equal $d$. Hence $C_x=b_x(x)=1$, while the only possible contributor
+at $y$ is $2x$. Lemma~\ref{window} forces $2x\in\A$.
+Iterate from any occurrence of the minimum.
+\end{proof}
+
+\begin{proof}[Proof of Theorems~\ref{main} and \ref{structure}]
+For each positive integer $m$, the sum on its dyadic orbit is
+\begin{equation}\label{ray}
+ D_m=\frac1{F_m}+\frac{\sqrt5}{\ph^{2m}-1}
+      \in\Q-\frac{\sqrt5}{2}.
+\end{equation}
+Indeed, for $z=\rho^{2m}$ the even-index terms divided by $\sqrt5$
+sum to $z/(1-z)$ by telescoping
+$u/(1-u^2)=u/(1-u)-u^2/(1-u^2)$ at $u=z^{2^j}$.
+The conjugate of $\sqrt5/(\ph^{2m}-1)$ exceeds it by $\sqrt5$,
+which proves the inclusion.
+
+Assume $S(\A)\in\K$. Delete the full orbit furnished by
+Proposition~\ref{orbit}. By \eqref{ray} the remaining sum is still in
+$\K$, and every infinite remainder inherits \eqref{gap}.
+Choose $q$ with $c^q\ge2$. Each interval $[M,2M)$ contains at most $q$
+indices. Any finite family of disjoint orbits places one point per orbit
+in this interval once $M$ exceeds all its roots. Thus at most $q$
+orbits can be deleted, and the remainder must be finite.
+Conversely, \eqref{ray} gives the stated value for any such decomposition.
+Since $\A$ is infinite, $h\ge1$ and the value cannot be rational.
+\end{proof}
+
+\section{Formal correspondence and attribution}
+The Lean 4 proof of Theorem~\ref{main} has two entry points.
+The real version is \code{JSP230.real\_gap}.
+The quotient version is \code{JSP230.erdos\_267}.
+The latter follows the main declaration of \cite{FC}.
+A denominator zero makes the Lean quotient zero and contradicts $c>1$.
+Conversely one can choose a rational strictly between $1$ and any real
+gap constant. The separate density question $n_k/k\to\infty$ is outside
+the theorem. Theorem~\ref{structure} states the mathematical consequence
+of extraction and deletion explicitly. The Lean endpoint is irrationality.
+
+The table lists the principal declarations in the namespace \code{JSP230}.
+\begin{center}
+\renewcommand{\arraystretch}{1.24}
+\begin{tabular}{@{}ll@{}}
+\hline
+Proof step & Lean declarations \\
+\hline
+Lemma~\ref{window}, uniform window size & \code{rigidity} \\
+Lemma~\ref{sieve}, exclusion and counting & \code{no\_rectangle}, \code{isolate} \\
+Proposition~\ref{odd}, prime powers & \code{no\_record}, \code{common\_odd\_multiple} \\
+Proposition~\ref{orbit}, propagation & \code{double\_step}, \code{extract} \\
+Deletion and the gap condition & \code{irrational}, \code{gap\_iff} \\
+\hline
+\end{tabular}
+\end{center}
+The fixed norm estimate, coefficient identities and deletion machinery
+are taken from \cite{S} as external Lean dependencies. The proof uses
+neither Snyder's final theorem nor his extraction and bounded-order sieves.
+Xiru An initiated and directed the project. OpenAI Codex developed the new
+arguments, wrote the new Lean code and prepared this manuscript.
+We make no claim to priority over Snyder.
+
+\begin{thebibliography}{9}
+\bibitem{EG} P. Erd\H{o}s and R. L. Graham,
+\emph{Old and New Problems and Results in Combinatorial Number Theory},
+Monographies de L'Enseignement Math\'ematique 28 (1980), p.~65.
+\bibitem{EP} T. Bloom, \href{https://www.erdosproblems.com/267}{Erd\H{o}s Problems, no.~267},
+main question and \href{https://www.erdosproblems.com/forum/thread/267/proof-claims}{proof claims}.
+\bibitem{Ba} C. Badea, \href{https://doi.org/10.4064/aa-63-4-313-323}{A theorem on irrationality of infinite series and applications},
+\emph{Acta Arith.} 63 (1993), 313--323, Corollary 3.2.
+\bibitem{S} C. Snyder, Star Fleet Math, with GPT-5.6,
+\href{https://www.starfleetmath.com/solutions/688c4c2a-dc90-40b1-9501-c82eeb3a42e5}{Erd\H{o}s problem 267}, 2026.
+\href{https://github.com/williamjblair/lean-proofs/blob/4f915a323443bfb1709a6805a013812016dca88a/starfleet/erdos-267/Research/Solution.lean}{Archived Lean source},
+especially lines 2382--4516, 13743--13863 and 14472--15972.
+\bibitem{M} The mathlib community,
+\href{https://github.com/leanprover-community/mathlib4/blob/fabf563a7c95a166b8d7b6efca11c8b4dc9d911f/Mathlib/NumberTheory/Chebyshev.lean\#L657}{Mathlib, Chebyshev functions}, Lean 4.31.0.
+\bibitem{FC} The Formal Conjectures Authors,
+\href{https://github.com/google-deepmind/formal-conjectures/blob/3a6005d74abb1d3a8ec76a1a302c782f7d92b0c9/FormalConjectures/ErdosProblems/267.lean\#L30-L39}{Erd\H{o}s problem 267, main statement}.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,10 @@
+name = "JSP230"
+defaultTargets = ["JSP230"]
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+version = "git#stable"
+
+[[lean_lib]]
+name = "JSP230"
