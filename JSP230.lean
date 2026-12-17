@@ -1,41 +1,27 @@
-import JSP230.Dyadic
-import JSP230.Library.Deletion
+import JSP230.Descent
 
 /-!
-# Erdős 267 (JSP-000230)
-The sole external mathematical inputs beyond Mathlib are specified in prepare.py.
-The two-parameter isolation argument and least-odd-part propagation are in JSP230/.
+# Sparse reciprocal Fibonacci sums (Erdős 267)
+
+For attribution and the history of the problem see the accompanying paper.
 -/
 namespace JSP230
+open Filter Real
 
-open Research Real
+/-- A sparse sum cannot have a nonnegative radical coefficient. -/
+theorem negative_radical {n : ℕ → ℕ} (H : Sparse n) {r s : ℚ}
+    (eq : value n = r + s * √5) : s < 0 := by
+  by_contra! hs
+  obtain ⟨L,hL,_,common⟩ := common_odd_multiple H (rigidity H eq)
+  exact descend L 0 H hs eq (Eventually.of_forall fun i =>
+    ⟨Nat.zero_le _,Nat.le_of_dvd hL (common i)⟩)
 
-/-- No infinite remainder can persist after a maximal number of deletions. -/
 theorem irrational {n : ℕ → ℕ} (H : Sparse n) :
     Irrational (∑' i, (Nat.fib (n i) : ℝ)⁻¹) := by
   rintro ⟨r,hr⟩
-  have init := rational_inv_sqrtFive_mem_goldenPair r
-  rw [hr] at init
-  have long (j : ℕ) : ∃ cfg : DyadicDeletionConfig n,
-      cfg.CoversOriginal ∧ cfg.tails.length = j := by
-    induction j with
-    | zero => exact ⟨initialDyadicDeletionConfig n _ init,
-        initialDyadicDeletionConfig_coversOriginal n _ init,rfl⟩
-    | succ j ih =>
-      obtain ⟨cfg,cover,len⟩ := ih
-      let F : Sparse cfg.sequence := ⟨cfg.sequence_pos H.pos, cfg.sequence_strictMono H.mono,
-        H.c, H.gap, cfg.sequence_ratioGap H.mono H.c H.step, H.q, H.double⟩
-      obtain ⟨b,hb,pair⟩ := cfg.total_pair
-      obtain ⟨m,hm,k,hk,values⟩ := extract F (rigidity F b hb cfg.conjugate pair)
-      by_cases h : {i : ℕ | i ∉ Set.range k}.Finite
-      · exact ((irrational_of_covered_config_finite_remainder n H.pos H.mono
-          cfg cover m hm k hk values h).ne_rat r hr.symm).elim
-      · obtain ⟨next,step,cov⟩ := cfg.extend_by_complete_tail cover H.pos H.mono
-          m hm k hk values h
-        exact ⟨next,cov,by omega⟩
-  obtain ⟨cfg,_,len⟩ := long (H.q+1)
-  have := cfg.tails_length_le H.mono H.c H.gap H.step H.q H.double
-  omega
+  have h : value n = (r:ℝ) + ((0:ℚ):ℝ)*√5 := by
+    simpa only [value,Rat.cast_zero,zero_mul,add_zero] using hr.symm
+  exact (lt_irrefl _) (negative_radical H h)
 
 /-- The real multiplicative gap is equivalent to the rational quotient convention,
 including when the sequence is allowed to take value zero. -/
@@ -63,8 +49,8 @@ theorem gap_iff (n : ℕ → ℕ) :
 theorem real_gap (n : ℕ → ℕ) (pos : ∀ k, 0 < n k) (mono : StrictMono n)
     (c : ℝ) (hc : 1 < c) (step : ∀ k, c * (n k : ℝ) ≤ n (k+1)) :
     Irrational (∑' k, (Nat.fib (n k) : ℝ)⁻¹) := by
-  obtain ⟨q,_,hq⟩ := exists_ratio_doubling_block c hc
-  exact irrational ⟨pos,mono,c,hc,step,q,hq⟩
+  obtain ⟨q,hq⟩ := pow_unbounded_of_one_lt 2 hc
+  exact irrational ⟨pos,mono,c,hc,step,q,hq.le⟩
 
 /-- Rational-ratio form of the main question in Formal Conjectures, Erdős 267. -/
 theorem erdos_267 (n : ℕ → ℕ) (c : ℚ) (hc : 1 < c) (mono : StrictMono n)

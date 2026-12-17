@@ -1,7 +1,7 @@
 import JSP230.Scale
 
 namespace JSP230
-open Filter Research Finset
+open Filter Finset
 variable {n : ℕ → ℕ}
 
 theorem no_record (H : Sparse n) (k p w : ℕ) (hp : p.Prime) (hne : p ≠ 2)
@@ -19,10 +19,10 @@ theorem no_record (H : Sparse n) (k p w : ℕ) (hp : p.Prime) (hne : p ≠ 2)
     ((Nat.pow_le_pow_right (by decide : 0 < 2) (by omega : w ≤ 4*w)).trans lo)
   obtain ⟨X,hx,hv,bound,per⟩ := scale H hw hq hp hne he hi
   let U := a*T + X*T + w + 1
-  let A := ((activeIndexPositions n U).image n).filter fun m => ¬4*m ∣ X
+  let A := ((active n U).image n).filter fun m => ¬4*m ∣ X
   have hin (i : ℕ) (hu : n i ≤ U) (hn : ¬4*n i ∣ X) : n i ∈ A :=
     mem_filter.mpr ⟨mem_image.mpr ⟨i,mem_filter.mpr
-      ⟨mem_range.mpr ((position_add_one_le_index n H.pos H.mono i).trans hu),hu⟩,rfl⟩,hn⟩
+      ⟨mem_range.mpr ((H.lower i).trans hu),hu⟩,rfl⟩,hn⟩
   have affected : ∀ m ∈ A, a ≤ m ∧ (m ≤ a*T → e ≤ m.factorization p) := by
     intro m hm
     obtain ⟨hm,hn⟩ := mem_filter.mp hm
@@ -35,7 +35,7 @@ theorem no_record (H : Sparse n) (k p w : ℕ) (hp : p.Prime) (hne : p ≠ 2)
     exact (first i hk).not_ge (h (hl.le.trans (Nat.le_mul_of_pos_right _ ht0)))
   have card : A.card ≤ w^6 := by
     calc
-      _ ≤ selectedIndexCount n U := (card_filter_le _ _).trans card_image_le
+      _ ≤ (active n U).card := (card_filter_le _ _).trans card_image_le
       _ ≤ H.q * w^5 := H.count bound
       _ ≤ w^6 := by rw [show w^6 = w*w^5 by ring]; gcongr
   have card' : 2 * (A.card * (2*w+1)) < (pool w p).card :=
@@ -62,14 +62,14 @@ theorem no_record (H : Sparse n) (k p w : ℕ) (hp : p.Prime) (hne : p ≠ 2)
   have left (j : ℕ) : Hits (n k) a X ((j:ℤ)-w) s t ↔ n k ∣ y-w+j :=
     hit_cast hy
   have component (i j : ℕ) (hj : j ≤ 2*w) (hex : i ≠ k ∨ j ≠ w) :
-      fibLambertCoeff (n i) (x-w+j) = fibLambertCoeff (n i) (y-w+j) := by
+      digit (n i) (x-w+j) = digit (n i) (y-w+j) := by
     by_cases hd : 4*n i ∣ X
     · obtain ⟨z,hz⟩ := hd
       have eq : y-w+j = (x-w+j)+(z*s)*(4*n i) := by
         dsimp [y]
         rw [hz, Nat.add_comm x, Nat.add_sub_assoc htx]
         ring
-      rw [eq, fibLambertCoeff_add_period_mul]
+      rw [eq, periodic]
     have both : ¬ n i ∣ x-w+j ∧ ¬ n i ∣ y-w+j := by
       by_cases hsmall : n i ≤ U
       · have h := good (n i) (hin i hsmall hd) j hj
@@ -83,10 +83,10 @@ theorem no_record (H : Sparse n) (k p w : ℕ) (hp : p.Prime) (hne : p ≠ 2)
           have : a ≤ x := Nat.le_mul_of_pos_right _ (pool_spec ht).1.pos
           omega
         constructor <;> intro h <;> have := Nat.le_of_dvd (by omega) h <;> omega
-    rw [fibLambertCoeff_eq_zero_of_not_dvd _ _ both.1,
-      fibLambertCoeff_eq_zero_of_not_dvd _ _ both.2]
+    rw [digit_zero _ _ both.1,
+      digit_zero _ _ both.2]
   have equality := rig x y htx hy bx by' (fun j hj heq =>
-    selectedFibLambertCoeff_eq_of_all_components_eq n H.pos H.mono
+    H.agree
       (fun i => component i j hj (.inr heq)))
   have nd : ¬4*a ∣ X := by
     intro h
@@ -100,9 +100,9 @@ theorem no_record (H : Sparse n) (k p w : ℕ) (hp : p.Prime) (hne : p ≠ 2)
     have h := (good (n k) (hin k hak nd) w (by omega)).2
     rw [left, Nat.sub_add_cancel hy] at h
     exact h
-  apply selectedFibLambertCoeff_ne_of_one_component_ne n H.pos H.mono (K := k)
-    (a := x) (b := y) _ _ equality
-  · rw [fibLambertCoeff_eq_zero_of_not_dvd _ _ no]
+  apply H.changed (k := k)
+    (x := x) (y := y) _ _ equality
+  · rw [digit_zero _ _ no]
     exact nonzero_at_prime ha (pool_spec ht).1 (pool_spec ht).2.2.1
   · intro i hi
     simpa only [Nat.sub_add_cancel htx, Nat.sub_add_cancel hy] using
@@ -110,7 +110,7 @@ theorem no_record (H : Sparse n) (k p w : ℕ) (hp : p.Prime) (hne : p ≠ 2)
 end JSP230
 
 namespace JSP230
-open Filter Research Finset
+open Filter Finset
 variable {n : ℕ → ℕ}
 
 /-- All odd parts divide one odd integer. Otherwise a late first occurrence

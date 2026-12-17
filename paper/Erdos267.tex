@@ -1,5 +1,5 @@
 \documentclass[11pt]{article}
-\usepackage[a4paper,margin=28mm]{geometry}
+\usepackage[a4paper,hmargin=28mm,vmargin=25mm]{geometry}
 \usepackage{amsmath,amssymb,amsthm}
 \usepackage[colorlinks=true,urlcolor=blue,citecolor=blue,linkcolor=blue]{hyperref}
 \hypersetup{pdftitle={Two prime parameters for sparse reciprocal Fibonacci sums},pdfauthor={Xiru An}}
@@ -43,15 +43,14 @@ Here $c$ is fixed and real. Put $S(\A)=\sum_{m\in\A}1/F_m$.
 Under \eqref{gap}, $S(\A)$ is irrational.
 \end{thm}
 This answers the main question of Erd\H{o}s and Graham \cite{EG,EP}.
-For $c\ge2$ see Badea \cite{Ba}. Snyder \cite{S} has already posted a full
-Lean proof covering $c>1$. We use his coefficient expansion, quadratic norm
-obstruction and dyadic summation argument. Our contribution is a different
-proof of the step from the norm obstruction to a complete dyadic orbit.
-The two choices are the shift multiplier and the center multiplier
-(Lemma~\ref{sieve} and Proposition~\ref{odd}). A least-odd-part argument
-then works directly on the remaining sequence (Proposition~\ref{orbit}).
-We include the analytic details to make the proof readable independently
-of the Lean development.
+Badea \cite{Ba} treats $c\ge2$. An earlier Lean solution for all $c>1$
+is due to Snyder \cite{S}. We follow its signed expansion and norm argument.
+Our alternative proof uses a pair of small primes to bound the odd parts
+of the indices, then propagates their eventual minimum across adjacent
+two-adic levels. Removing the resulting orbit strictly raises the minimum.
+This gives a finite descent and an explicit description of every sum in
+the quadratic field. All steps needed for Theorem~\ref{main} are proved
+here and formalized in Lean using Mathlib.
 
 Call $\{m2^j:j\ge0\}$ a dyadic orbit. The argument gives a useful refinement.
 \begin{thm}\label{structure}
@@ -78,30 +77,37 @@ with $\sum_{m\ge1}\rho^m/(1-\rho^2)$. Hence
  |C_u|\le\#(\A\cap[1,u])=O_c(\log(2+u)).
 \]
 
-\begin{lem}[Window rigidity, following Snyder]\label{window}
+\begin{lem}[Window rigidity]\label{window}
 If $V\in\K$, then for all sufficiently large integers $w$, the following
 holds. Suppose $x,y\ge w$, $\max(x,y)+w+1<2^{w^5}$ and
 $C_{x+r}=C_{y+r}$ for $0<|r|\le w$. Then $C_x=C_y$.
 \end{lem}
 \begin{proof}
-Fix $b\ge1$ with $bV\in\Z[\ph]$ and define
+Take $b\in\Z_{>0}$ with $bV\in\Z[\ph]$. For $N\ge0$ let
 \[
- R_N=\ph^N V-\sum_{0\le u<N} C_u\ph^{N-u}
-     =\sum_{j\ge0} C_{N+j}\rho^j.
+ R_N=\sum_{j\ge0} C_{N+j}\rho^j,\qquad
+ bR_N=A_N+B_N\ph.
 \]
-Then $bR_N\in\Z[\ph]$. For $N\le2^{w^5}$ we have
-$|R_N|+|R_N'|=O_{c,V}(w^5)$, where a prime denotes conjugation.
-Indeed, in the last expression use
-$\log(2+N+j)\le\log(2+N)+j$ and sum the two geometric moments.
-For $R_N'$ use the first expression and $|\ph'|=\rho$.
-The right-hand agreement yields
+From $R_{N+1}=\ph(R_N-C_N)$ and $\ph^2=\ph+1$ we obtain the
+integer recurrence
 \[
- R_x-R_y=C_x-C_y+\rho^{w+1}(R_{x+w+1}-R_{y+w+1}).
+ (A_{N+1},B_{N+1})=(B_N,A_N+B_N-bC_N).
 \]
-If the central integers differ, this is nonzero for large $w$.
-By the left-hand agreement $D=R_{x-w}-R_{y-w}=\rho^w(R_x-R_y)$.
-Thus $0<|DD'|=O_{c,V}(w^{10}\rho^w)$, contradicting the nonzero
-integer norm of $bD$, which gives $|DD'|\ge b^{-2}$.
+Write $T_N=A_N-B_N\rho$. Then $T_{N+1}=-\rho(T_N-bC_N)$.
+For $N\le 2^{w^5}$, there are $O_c(w^5)$ indices up to $N$ and at
+most $j$ more up to $N+j$. Summing $(O_c(w^5)+j)\rho^j$ bounds
+$|R_N|$ by $O_c(w^5)$. Iterating the contraction for $T_N$ bounds
+$|T_N|$ by $O_{c,b,V}(w^5)$ on the same interval.
+
+Agreement to the left gives $R_{x-w}-R_{y-w}=\rho^w(R_x-R_y)$.
+If this difference is nonzero, its scaled norm
+\[
+ b(R_{x-w}-R_{y-w})(T_{x-w}-T_{y-w})
+\]
+is a nonzero integer since the norm of $A+B\ph$ is $A^2+AB-B^2$.
+Its absolute value is $O_{c,b,V}(w^{10}\rho^w)<1$ for large $w$.
+Thus $R_{x-w}=R_{y-w}$ and $R_x=R_y$. Agreement to the right now gives
+$|C_x-C_y|=\rho^{w+1}|R_{x+w+1}-R_{y+w+1}|<1$, as required.
 \end{proof}
 
 \section{The two parameters}
@@ -189,7 +195,8 @@ first occurrence.
 
 \section{Propagation and deletion}
 \begin{prop}\label{orbit}
-If $V\in\K$, then $\A$ contains a dyadic orbit.
+If $V\in\K$, then $\A$ contains a dyadic orbit with even root $m$.
+All sufficiently large members of $\A$ have odd part at least $\od(m)$.
 \end{prop}
 \begin{proof}
 Let $L$ be the odd common multiple from Proposition~\ref{odd}.
@@ -206,35 +213,41 @@ For $v_2(m)\le w-2$ we have $4m\mid xL^2$, so the $m$-components agree.
 Every remaining $m$ is divisible by $2^{w-1}>w$, as are both centers.
 Thus all off-center contributions of these remaining indices vanish.
 
-Any index contributing at either center has odd part dividing $d$:
-it divides $L$ and divides the center, and $\gcd(L,1+L^2)=1$.
+The odd part of any index contributing at either center divides $d$. It divides $L$ and divides the center, and $\gcd(L,1+L^2)=1$.
 Its order equals that of the center. Minimality forces its odd part to
 equal $d$. Hence $C_x=b_x(x)=1$, while the only possible contributor
 at $y$ is $2x$. Lemma~\ref{window} forces $2x\in\A$.
-Iterate from any occurrence of the minimum.
+Iterating from a minimizing index gives the orbit with even root $m$.
+Every index of order below $W$ is less than $2^W L$, so the asserted
+eventual lower bound follows.
 \end{proof}
 
 \begin{proof}[Proof of Theorems~\ref{main} and \ref{structure}]
-For each positive integer $m$, the sum on its dyadic orbit is
-\begin{equation}\label{ray}
- D_m=\frac1{F_m}+\frac{\sqrt5}{\ph^{2m}-1}
-      \in\Q-\frac{\sqrt5}{2}.
-\end{equation}
-Indeed, for $z=\rho^{2m}$ the even-index terms divided by $\sqrt5$
-sum to $z/(1-z)$ by telescoping
-$u/(1-u^2)=u/(1-u)-u^2/(1-u^2)$ at $u=z^{2^j}$.
-The conjugate of $\sqrt5/(\ph^{2m}-1)$ exceeds it by $\sqrt5$,
-which proves the inclusion.
+For an even positive integer $m$, put $D_m=\sqrt5/(\ph^m-1)$.
+Since $\ph^m-\ph^{-m}=\sqrt5 F_m$, subtraction gives
+\[
+ \frac1{F_m}=D_m-D_{2m},\qquad
+ 2F_m(D_m+\sqrt5/2)=\ph^m+\ph^{-m}+2=2F_{m+1}-F_m+2.
+\]
+As $D_{2^jm}\to0$, the orbit sum is $D_m\in\Q-\sqrt5/2$.
+For an odd root, separate its first term and apply the even case.
 
-Assume $S(\A)\in\K$. Delete the full orbit furnished by
-Proposition~\ref{orbit}. By \eqref{ray} the remaining sum is still in
-$\K$, and every infinite remainder inherits \eqref{gap}.
-Choose $q$ with $c^q\ge2$. Each interval $[M,2M)$ contains at most $q$
-indices. Any finite family of disjoint orbits places one point per orbit
-in this interval once $M$ exceeds all its roots. Thus at most $q$
-orbits can be deleted, and the remainder must be finite.
-Conversely, \eqref{ray} gives the stated value for any such decomposition.
-Since $\A$ is infinite, $h\ge1$ and the value cannot be rational.
+Suppose $S(\A)=r+s\sqrt5$ for $r,s\in\Q$. Fix $L$ from
+Proposition~\ref{odd}. All subsets inherit the odd-part bound $L$ and
+all infinite subsets inherit \eqref{gap}. Delete the orbit given by
+Proposition~\ref{orbit}. The remainder has sum in $\K$ with radical
+coefficient $s+1/2$. Each index at least $m$ with odd part $\od(m)$
+is a power of two times $m$, hence has been deleted.
+
+More precisely, let $t$ be any eventual lower bound for the odd parts,
+initially zero. The removed orbit contains arbitrarily large indices, so
+$\od(m)\ge t$. By Proposition~\ref{orbit} the remaining odd parts are
+eventually at least $\od(m)+1\ge t+1$. This can happen only finitely
+often while the remainder is infinite, since $t\le L$. Thus after
+$h\ge1$ deletions the remainder is finite and has rational sum.
+It follows that $s=-h/2<0$, proving Theorem~\ref{main}. Conversely,
+summing any such disjoint decomposition gives precisely the asserted
+form in Theorem~\ref{structure}.
 \end{proof}
 
 \section{Formal correspondence and attribution}
@@ -245,8 +258,9 @@ The latter follows the main declaration of \cite{FC}.
 A denominator zero makes the Lean quotient zero and contradicts $c>1$.
 Conversely one can choose a rational strictly between $1$ and any real
 gap constant. The separate density question $n_k/k\to\infty$ is outside
-the theorem. Theorem~\ref{structure} states the mathematical consequence
-of extraction and deletion explicitly. The Lean endpoint is irrationality.
+the theorem. Lean also proves the necessary condition $s<0$ for $S=r+s\sqrt5$
+with rational $r,s$. The full decomposition in Theorem~\ref{structure}
+is stated only in the paper.
 
 The table lists the principal declarations in the namespace \code{JSP230}.
 \begin{center}
@@ -255,22 +269,24 @@ The table lists the principal declarations in the namespace \code{JSP230}.
 \hline
 Proof step & Lean declarations \\
 \hline
-Lemma~\ref{window}, uniform window size & \code{rigidity} \\
+Series and lattice recurrence & \code{row}, \code{array}, \code{walk} \\
+Lemma~\ref{window}, uniform window size & \code{norm\_min}, \code{rigidity} \\
 Lemma~\ref{sieve}, exclusion and counting & \code{no\_rectangle}, \code{isolate} \\
 Proposition~\ref{odd}, prime powers & \code{no\_record}, \code{common\_odd\_multiple} \\
 Proposition~\ref{orbit}, propagation & \code{double\_step}, \code{extract} \\
-Deletion and the gap condition & \code{irrational}, \code{gap\_iff} \\
+Orbit sum and descent & \code{ray\_sum}, \code{remove\_ray}, \code{descend} \\
+Main result & \code{negative\_radical}, \code{irrational}, \code{gap\_iff} \\
 \hline
 \end{tabular}
 \end{center}
-The fixed norm estimate, coefficient identities and deletion machinery
-are taken from \cite{S} as external Lean dependencies. The proof uses
-neither Snyder's final theorem nor his extraction and bounded-order sieves.
-Xiru An initiated and directed the project. OpenAI Codex developed the new
-arguments, wrote the new Lean code and prepared this manuscript.
-We make no claim to priority over Snyder.
+Xiru An initiated and directed this project. OpenAI Codex developed the
+alternative arguments, implemented the formalization and prepared the
+manuscript. The code builds directly from Mathlib and the modules of this
+project.
 
+\small
 \begin{thebibliography}{9}
+\setlength{\itemsep}{1pt}
 \bibitem{EG} P. Erd\H{o}s and R. L. Graham,
 \emph{Old and New Problems and Results in Combinatorial Number Theory},
 Monographies de L'Enseignement Math\'ematique 28 (1980), p.~65.
@@ -280,8 +296,7 @@ main question and \href{https://www.erdosproblems.com/forum/thread/267/proof-cla
 \emph{Acta Arith.} 63 (1993), 313--323, Corollary 3.2.
 \bibitem{S} C. Snyder, Star Fleet Math, with GPT-5.6,
 \href{https://www.starfleetmath.com/solutions/688c4c2a-dc90-40b1-9501-c82eeb3a42e5}{Erd\H{o}s problem 267}, 2026.
-\href{https://github.com/williamjblair/lean-proofs/blob/4f915a323443bfb1709a6805a013812016dca88a/starfleet/erdos-267/Research/Solution.lean}{Archived Lean source},
-especially lines 2382--4516, 13743--13863 and 14472--15972.
+\href{https://www.erdosproblems.com/forum/thread/267/proof-claims\#proof-claim-29}{Public proof claim}, 15 July 2026.
 \bibitem{M} The mathlib community,
 \href{https://github.com/leanprover-community/mathlib4/blob/fabf563a7c95a166b8d7b6efca11c8b4dc9d911f/Mathlib/NumberTheory/Chebyshev.lean\#L657}{Mathlib, Chebyshev functions}, Lean 4.31.0.
 \bibitem{FC} The Formal Conjectures Authors,

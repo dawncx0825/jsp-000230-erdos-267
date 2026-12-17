@@ -2,29 +2,20 @@ import JSP230.Records
 
 /-! A common odd multiple forces a complete dyadic orbit. -/
 namespace JSP230
-open Research Filter
+open Filter
 variable {n : ℕ → ℕ}
 
-lemma order_of_support {m z : ℕ} (hm : 0 < m) (hz : 0 < z)
-    (h : fibLambertCoeff m z ≠ 0) : m.factorization 2 = z.factorization 2 := by
-  obtain ⟨t,rfl⟩ := index_dvd_of_fibLambertCoeff_ne_zero _ _ h
-  have ht : t ≠ 0 := by intro e; simp [e] at hz
-  have ho : ¬ 2 ∣ t := by
-    rintro ⟨s,rfl⟩
-    have h2 : m*(2*s) % (2*m) = 0 := Nat.mod_eq_zero_of_dvd ⟨s,by ring⟩
-    have h4 : m*(2*s) % (4*m) = 0 ∨ m*(2*s) % (4*m) = 2*m := by
-      rw [mul_comm 4, Nat.mul_mod_mul_left]
-      rcases (show 2*s % 4 = 0 ∨ 2*s % 4 = 2 by omega) with e | e <;>
-        simp [e, mul_comm m 2]
-    rcases h4 with e | e <;> simp [fibLambertCoeff,h2,e,Ne.symm hm.ne',
-      show (0:ℕ) ≠ 3*m by omega, show 2*m ≠ m by omega, show 2*m ≠ 3*m by omega] at h
-  rw [Nat.factorization_mul hm.ne' ht, Finsupp.add_apply,
-    Nat.factorization_eq_zero_of_not_dvd ho, add_zero]
+lemma order_of_support {m z : ℕ} (hm : 0 < m) (_hz : 0 < z)
+    (h : digit m z ≠ 0) : m.factorization 2 = z.factorization 2 := by
+  have e : z = m*(1+2*(z/(2*m))) := (support h).trans (by ring)
+  conv => rhs; rw [e]
+  rw [Nat.factorization_mul hm.ne' (by positivity),Finsupp.add_apply,
+    Nat.factorization_eq_zero_of_not_dvd (by omega : ¬2 ∣ 1+2*(z/(2*m))),add_zero]
 
 lemma away {w j z m : ℕ} (hw : 4 ≤ w) (hz : w ≤ z) (hj : j ≤ 2*w)
     (hne : j ≠ w) (hz' : 2^w ∣ z) (hm : 2^(w-1) ∣ m) :
-    fibLambertCoeff m (z-w+j) = 0 := by
-  apply fibLambertCoeff_eq_zero_of_not_dvd
+    digit m (z-w+j) = 0 := by
+  apply digit_zero
   intro h
   have hm' := hm.trans h
   have hd := (pow_dvd_pow 2 (by omega : w-1 ≤ w)).trans hz'
@@ -79,9 +70,9 @@ lemma double_step (H : Sparse n) {w W L d k : ℕ}
     unfold y
     rw [Nat.factorization_mul (by omega) (by positivity), Finsupp.add_apply, vx,hv]
   have matchSides : ∀ j ≤ 2*w, j ≠ w →
-      selectedFibLambertCoeff n (x-w+j) = selectedFibLambertCoeff n (y-w+j) := by
+      column n (x-w+j) = column n (y-w+j) := by
     intro j hj hne
-    apply selectedFibLambertCoeff_eq_of_all_components_eq n H.pos H.mono
+    apply H.agree
     intro i
     by_cases low : (n i).factorization 2 + 2 ≤ w
     · have per : 4*n i ∣ x*L^2 := by
@@ -93,17 +84,17 @@ lemma double_step (H : Sparse n) {w W L d k : ℕ}
         simpa [x, mul_comm 4, show (2:ℕ)^2 = 4 by decide] using cc
       obtain ⟨u,hu⟩ := per
       rw [show y-w+j = (x-w+j)+u*(4*n i) by
-        rw [hy',hu,Nat.add_comm x,Nat.add_sub_assoc hx]; ring, fibLambertCoeff_add_period_mul]
+        rw [hy',hu,Nat.add_comm x,Nat.add_sub_assoc hx]; ring, periodic]
     · have hhi : 2^(w-1) ∣ n i :=
         (Nat.prime_two.pow_dvd_iff_le_factorization (H.pos i).ne').mpr (by omega)
       rw [away hw hx hj hne hpx hhi, away hw hy hj hne hpy hhi]
   change y+w+1 < _ at size
   have eq := hr x y hx hy (by omega) size matchSides
   have target (i z : ℕ) (hz : w ≤ z) (hv : W ≤ z.factorization 2)
-      (hz' : z = x ∨ z = y) (h : fibLambertCoeff (n i) z ≠ 0) :
+      (hz' : z = x ∨ z = y) (h : digit (n i) z ≠ 0) :
       n i = 2^(z.factorization 2)*d := by
     have vv := order_of_support (H.pos i) (by omega) h
-    have hdv := (Nat.ordCompl_dvd (n i) 2).trans (index_dvd_of_fibLambertCoeff_ne_zero _ _ h)
+    have hdv : ordCompl[2] (n i) ∣ z := (Nat.ordCompl_dvd (n i) 2).trans (Classical.byContradiction fun hh => h (digit_zero _ _ hh))
     have hxv : ordCompl[2] (n i) ∣ x := by
       rcases hz' with rfl | rfl
       · exact hdv
@@ -115,19 +106,15 @@ lemma double_step (H : Sparse n) {w W L d k : ℕ}
     have heq := le_antisymm (Nat.le_of_dvd hd dd) (least i (by omega))
     rw [← vv, ← heq, Nat.ordProj_mul_ordCompl_eq_self]
   by_contra! no
-  have zero (i) : fibLambertCoeff (n i) y = 0 := by
+  have zero (i) : digit (n i) y = 0 := by
     by_contra ne
     exact no i (by simpa [vy] using target i y hy (by omega) (.inr rfl) ne)
-  refine selectedFibLambertCoeff_ne_of_one_component_ne n H.pos H.mono
-    (a := x) (b := y) (K := k) ?_ ?_ eq
+  refine H.changed
+    (x := x) (y := y) (k := k) ?_ ?_ eq
   · rw [zero, hk]
     have xx : 0 < x := by omega
-    unfold fibLambertCoeff
-    change (if Even x then _ else _) ≠ _
-    have ev : Even x := even_iff_two_dvd.mpr
-      ((dvd_pow_self _ (by omega : w ≠ 0)).trans hpx)
-    rw [if_pos ev,if_pos (Nat.mod_eq_of_lt (by omega : x < 2*x))]
-    decide
+    change digit x x ≠ 0
+    simpa using (show digit x (x+2*x*0) ≠ 0 by rw [digit_hit xx]; simp)
   · intro i hi
     rw [zero]
     by_contra ne
@@ -136,13 +123,15 @@ lemma double_step (H : Sparse n) {w W L d k : ℕ}
 end JSP230
 
 namespace JSP230
-open Research Filter
+open Filter
 variable {n : ℕ → ℕ}
 
 /-- At sufficiently high levels pick the least odd part appearing anywhere.
 The adjacent-level comparison then propagates it indefinitely. -/
 theorem extract (H : Sparse n) (rig : ∀ᶠ w in atTop, Rigid n w) :
-    ∃ m : ℕ, 0 < m ∧ ∃ k : ℕ → ℕ, StrictMono k ∧ ∀ s, n (k s) = m*2^s := by
+    ∃ m : ℕ, 0 < m ∧ Even m ∧
+      (∀ᶠ i in atTop, ordCompl[2] m ≤ ordCompl[2] (n i)) ∧
+      ∃ k : ℕ → ℕ, StrictMono k ∧ ∀ s, n (k s) = m*2^s := by
   classical
   obtain ⟨L,hL,ho,common⟩ := common_odd_multiple H rig
   obtain ⟨W,hW⟩ := eventually_atTop.1
@@ -195,7 +184,22 @@ theorem extract (H : Sparse n) (rig : ∀ᶠ w in atTop, Rigid n w) :
         nlinarith
       omega
   choose k hk using chain
-  refine ⟨2^a*d,by positivity,k,?_,?_⟩
+  have root : 2^a*d = n i := by rw [← hei]; exact Nat.ordProj_mul_ordCompl_eq_self _ _
+  refine ⟨2^a*d,by positivity,?_,?_,k,?_,?_⟩
+  · have h4 := (hW W le_rfl).2
+    exact even_iff_two_dvd.mpr (dvd_mul_of_dvd_left (dvd_pow_self 2 (by unfold a; omega)) _)
+  · rw [root,hei]
+    filter_upwards [eventually_ge_atTop (2^W*L)] with j hj
+    apply least
+    by_contra! bad
+    have hlt : n j < 2^W*L := by
+      calc
+        _ = 2^((n j).factorization 2)*(ordCompl[2] (n j)) :=
+          (Nat.ordProj_mul_ordCompl_eq_self _ _).symm
+        _ ≤ 2^((n j).factorization 2)*L :=
+          Nat.mul_le_mul_left _ (Nat.le_of_dvd hL (common j))
+        _ < 2^W*L := Nat.mul_lt_mul_of_pos_right (Nat.pow_lt_pow_right (by decide) bad) hL
+    exact hlt.not_ge (hj.trans (H.mono.id_le j))
   · intro s t hst
     apply H.mono.lt_iff_lt.mp
     rw [hk,hk]

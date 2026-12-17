@@ -2,7 +2,7 @@ import JSP230.Rigidity
 import JSP230.Primes
 
 namespace JSP230
-open Filter Finset Research
+open Filter Finset
 
 /-- On scale w, the target lies in [2^(4w),2^(4w+4)).
 Only w^6 selected components can meet either window. -/
@@ -13,7 +13,7 @@ lemma scale {n : ℕ → ℕ} (H : Sparse n) {w a p e : ℕ}
       a * 2^w + X * 2^w + w + 1 < 2^(w^5) ∧
       ∀ i, n i ≤ a * 2^w → (n i).factorization p < e → 4*n i ∣ X := by
   let B := a * 2^w
-  let D := (activeIndexPositions n B).image n
+  let D := (active n B).image n
   have hs : ∀ m ∈ D, 0 < m ∧ m ≤ B := by
     intro m hm
     obtain ⟨i, hi, rfl⟩ := mem_image.mp hm
@@ -54,7 +54,7 @@ lemma scale {n : ℕ → ℕ} (H : Sparse n) {w a p e : ℕ}
     omega
   · intro i hi hv
     exact hper _ (mem_image.mpr ⟨i,mem_filter.mpr
-      ⟨mem_range.mpr ((position_add_one_le_index n H.pos H.mono i).trans hi),hi⟩,rfl⟩) hv
+      ⟨mem_range.mpr ((H.lower i).trans hi),hi⟩,rfl⟩) hv
 
 lemma width_bound {w a : ℕ} (hw : 1 ≤ w) (ha : 2^(4*w) ≤ a) :
     w * 2^w * 2^w < a := by
@@ -75,14 +75,8 @@ lemma hit_cast {m a t X s j w : ℕ} (h : w ≤ a*t + X*s) :
   ring_nf
 
 lemma nonzero_at_prime {a t : ℕ} (_ha : 0 < a) (ht : t.Prime) (hn : t ≠ 2) :
-    fibLambertCoeff a (a*t) ≠ 0 := by
-  have ho := ht.odd_of_ne_two hn
-  have hm : t % 2 = 1 := Nat.odd_iff.mp ho
-  have h2 : (a*t) % (2*a) = a := by
-    rw [mul_comm 2, Nat.mul_mod_mul_left, hm, mul_one]
-  unfold fibLambertCoeff
-  rw [mul_comm 4, Nat.mul_mod_mul_left]
-  rcases (show t % 4 = 1 ∨ t % 4 = 3 by omega) with h | h <;>
-    simp [h2, h, mul_comm a 3]
-  split_ifs <;> decide
+    digit a (a*t) ≠ 0 := by
+  obtain ⟨j,rfl⟩ := ht.odd_of_ne_two hn
+  rw [show a*(2*j+1) = a+2*a*j by ring, digit_hit _ha]
+  exact pow_ne_zero _ (by decide)
 end JSP230

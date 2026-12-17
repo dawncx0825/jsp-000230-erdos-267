@@ -1,6 +1,7 @@
 import JSP230
 
 #check JSP230.erdos_267
+#print axioms JSP230.negative_radical
 #print axioms JSP230.gap_iff
 #print axioms JSP230.real_gap
 #print axioms JSP230.erdos_267
@@ -29,13 +30,9 @@ run_cmd do
         if mod.getRoot != `JSP230 then continue
       used := used.insert n
       todo := ci.getUsedConstantsAsSet.toList ++ todo
-  for n in [`Research.erdos_problem_267, `Research.irrational_reciprocal_fib_of_ratio_gap,
-            `Research.boundedOrder_scaledGolden_contradiction,
-            `Research.exists_complete_selected_dyadic_tail_of_pair_of_unboundedOrder] do
-    if env.contains n then throwError "Unexpected upstream declaration {n}"
-  for n in [`JSP230.no_rectangle, `JSP230.isolate, `JSP230.no_record,
+  for n in [`JSP230.row, `JSP230.array, `JSP230.walk, `JSP230.norm_min,
+            `JSP230.rigidity, `JSP230.no_rectangle, `JSP230.isolate, `JSP230.no_record,
             `JSP230.common_odd_multiple, `JSP230.double_step, `JSP230.extract,
-            `Research.selected_sandwiched_mismatch_pair_obstruction,
-            `Research.irrational_of_covered_config_finite_remainder] do
+            `JSP230.ray_sum, `JSP230.remove_ray, `JSP230.descend, `JSP230.negative_radical] do
     unless used.contains n do throwError "Missing proof dependency {n}"
-  logInfo "Proof graph checked. Both replacement arguments are used and upstream endpoints are absent."
+  logInfo "Proof graph checked from the series expansion through the odd-part descent."
