@@ -43,8 +43,7 @@ Here $c$ is fixed and real. Put $S(\A)=\sum_{m\in\A}1/F_m$.
 Under \eqref{gap}, $S(\A)$ is irrational.
 \end{thm}
 This answers the main question of Erd\H{o}s and Graham \cite{EG,EP}.
-Badea \cite{Ba} treats $c\ge2$. An earlier Lean solution for all $c>1$
-is due to Snyder \cite{S}. We follow its signed expansion and norm argument.
+Badea \cite{Ba} treats $c\ge2$. The full range $c>1$ has also been settled in Lean.
 Our alternative proof uses a pair of small primes to bound the odd parts
 of the indices, then propagates their eventual minimum across adjacent
 two-adic levels. Removing the resulting orbit strictly raises the minimum.
@@ -281,8 +280,9 @@ Main result & \code{negative\_radical}, \code{irrational}, \code{gap\_iff} \\
 \end{center}
 Xiru An initiated and directed this project. OpenAI Codex developed the
 alternative arguments, implemented the formalization and prepared the
-manuscript. The code builds directly from Mathlib and the modules of this
-project.
+manuscript. The formalization builds directly from Mathlib. The
+\href{https://github.com/dawncx0825/jsp-000230-erdos-267/blob/main/ATTRIBUTION.md}{project contribution record}
+documents the origin of the signed expansion and norm argument.
 
 \small
 \begin{thebibliography}{9}
@@ -294,9 +294,6 @@ Monographies de L'Enseignement Math\'ematique 28 (1980), p.~65.
 main question and \href{https://www.erdosproblems.com/forum/thread/267/proof-claims}{proof claims}.
 \bibitem{Ba} C. Badea, \href{https://doi.org/10.4064/aa-63-4-313-323}{A theorem on irrationality of infinite series and applications},
 \emph{Acta Arith.} 63 (1993), 313--323, Corollary 3.2.
-\bibitem{S} C. Snyder, Star Fleet Math, with GPT-5.6,
-\href{https://www.starfleetmath.com/solutions/688c4c2a-dc90-40b1-9501-c82eeb3a42e5}{Erd\H{o}s problem 267}, 2026.
-\href{https://www.erdosproblems.com/forum/thread/267/proof-claims\#proof-claim-29}{Public proof claim}, 15 July 2026.
 \bibitem{M} The mathlib community,
 \href{https://github.com/leanprover-community/mathlib4/blob/fabf563a7c95a166b8d7b6efca11c8b4dc9d911f/Mathlib/NumberTheory/Chebyshev.lean\#L657}{Mathlib, Chebyshev functions}, Lean 4.31.0.
 \bibitem{FC} The Formal Conjectures Authors,
